@@ -50,7 +50,7 @@ return json(res,405,{error:'Método inválido.'});
 if(p==='/api/personal-profile'){
 if(!profileOwner(a))return json(res,403,{error:'Área exclusiva do proprietário.'});
 if(!a.consent_at)return json(res,403,{error:'Autorize o armazenamento da conta primeiro.'});
-if(m==='GET'){const row=(await db.query('SELECT payload,revision FROM personal_profiles WHERE account_id=$1',[a.id])).rows[0];return json(res,200,row?{profile:decrypt(row.payload,key,'personal-profile:'+a.id),revision:row.revision}:{profile:seedProfile(process.env.PERSONAL_PROFILE_SEED),revision:0});}
+if(m==='GET'){const row=(await db.query('SELECT payload,revision FROM personal_profiles WHERE account_id=$1',[a.id])).rows[0];const dissertationTitle=(process.env.PERSONAL_DISSERTATION_TITLE||'').trim().slice(0,500);return json(res,200,{...(row?{profile:decrypt(row.payload,key,'personal-profile:'+a.id),revision:row.revision}:{profile:seedProfile(process.env.PERSONAL_PROFILE_SEED),revision:0}),dissertationTitle});}
 if(m==='PUT'){const b=await body(req);if(!Number.isSafeInteger(b?.revision)||b.revision<0||b.revision>=2147483647||!validProfile(b.profile))return json(res,400,{error:'Perfil inválido.'});const payload=encrypt(b.profile,key,'personal-profile:'+a.id);const q=b.revision===0?await db.query('INSERT INTO personal_profiles(account_id,payload) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING revision',[a.id,payload]):await db.query('UPDATE personal_profiles SET payload=$1,revision=revision+1 WHERE account_id=$2 AND revision=$3 RETURNING revision',[payload,a.id,b.revision]);if(!q.rowCount)return json(res,409,{error:'Perfil atualizado em outro dispositivo. Recarregue antes de salvar.'});return json(res,200,{revision:q.rows[0].revision});}
 return json(res,405,{error:'Método inválido.'});
 }
