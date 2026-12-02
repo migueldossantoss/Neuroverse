@@ -1,0 +1,7 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),crypto=require('node:crypto');
+const h=fs.readFileSync(path.join(__dirname,'index.html'),'utf8'),i=h.indexOf('const tcCore=(()=>{'),j=h.indexOf('let tcIndex=',i);
+const t=vm.runInNewContext(h.slice(i,j)+'\ntcCore');
+test('AFD, GLC e MT',()=>{assert.equal(t.dfa('101','parity').accepted,true);assert.equal(t.dfa('0101','suffix').accepted,true);assert.equal(t.dfa('011','suffix').accepted,false);assert.equal(t.dfa('11','div3').accepted,true);assert.equal(t.grammar('aabb').accepted,true);assert.equal(t.grammar('abab').accepted,false);assert.equal(t.tm('111',100).result,'1000');assert.equal(t.tm('111',1).halt,false);});
+test('envelope estrito sem campos de texto',()=>{const {validEnvelope}=require('./diary-envelope');const e={v:1,salt:crypto.randomBytes(16).toString('base64url'),iv:crypto.randomBytes(12).toString('base64url'),ciphertext:crypto.randomBytes(50).toString('base64url')};assert.ok(validEnvelope(e));assert.ok(!validEnvelope({...e,text:'desabafo'}));assert.ok(!validEnvelope({...e,iv:'a'}));});
+test('scripts e proteção independente',()=>{new vm.Script(fs.readFileSync(path.join(__dirname,'diario.js'),'utf8'));const schema=fs.readFileSync(path.join(__dirname,'schema.sql'),'utf8');assert.match(schema,/private_diaries[\s\S]*REFERENCES accounts\(id\) ON DELETE CASCADE/);});
