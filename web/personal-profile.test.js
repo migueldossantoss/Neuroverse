@@ -1,0 +1,4 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {emptyProfile,validProfile,seedProfile,isOwner}=require('./personal-profile');
+test('Perfil do proprietário: valida campos, limites e autorização fechada por padrão',()=>{const id='11111111-1111-4111-8111-111111111111';assert.ok(isOwner({id},id));assert.equal(isOwner({id},''),false);assert.equal(isOwner({id:'other'},id),false);assert.equal(isOwner(null,id),false);assert.ok(validProfile(emptyProfile()));assert.equal(validProfile({...emptyProfile(),x:'extra'}),false);assert.equal(validProfile({...emptyProfile(),masters:'x'.repeat(8001)}),false);assert.equal(seedProfile('{"masters":"teste"}').masters,'teste');assert.deepEqual(seedProfile('bad'),emptyProfile());});
