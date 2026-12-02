@@ -1,18 +1,23 @@
-name: Compilar e publicar APK de teste
+name: Compilar Neuroverse Android
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
   push:
     branches: [main]
     paths:
+      - 'android/**'
       - '.github/workflows/android.yml'
 permissions:
   contents: read
 concurrency:
-  group: neuroverse-android-4-0-test
+  group: neuroverse-android-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
@@ -35,21 +40,22 @@ jobs:
         run: |
           set -eu
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Neuroverse-4.0.0-teste.apk
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose dist/Neuroverse-4.0.0-teste.apk
-          (cd dist && sha256sum Neuroverse-4.0.0-teste.apk > SHA256SUMS.txt)
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Neuroverse-online-teste.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose dist/Neuroverse-online-teste.apk
+          (cd dist && sha256sum Neuroverse-online-teste.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
           name: Neuroverse-APK-teste
           path: dist/
-      - name: Publicar versão de teste
+      - name: Publicar APK de teste
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          tag=android-4.0.0-teste
+          tag=android-online-teste
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Versão já publicada; não sobrescrever APK nem assinatura."
             exit 0
           fi
-          gh release create "$tag" dist/Neuroverse-4.0.0-teste.apk dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Neuroverse 4.0.0 — Android (teste)" --prerelease --notes "APK de teste com assinatura de depuração. Android 8.0 ou superior. O login Google abre a versão HTTPS no navegador. A instalação sobre um APK com assinatura diferente pode falhar; exporte os registros locais antes de qualquer desinstalação. Não é uma versão de produção."
+          gh release create "$tag" dist/Neuroverse-online-teste.apk dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Neuroverse — Android online (teste)" --prerelease --notes "APK de teste com assinatura de depuração. Abre diretamente a versão HTTPS atual em Custom Tabs (contexto do navegador e login Google). Atualizações web não exigem recompilação. O modo local antigo permanece disponível. Assinatura diferente pode impedir atualização sobre APK anterior; exporte registros locais antes de qualquer desinstalação. Não é uma versão de produção."
