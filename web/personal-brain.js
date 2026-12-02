@@ -1,5 +1,5 @@
 'use strict';
-const areas=['Mestrado','Dissertação','Redes 5G e NTN','Engenharia aeroespacial','Produção científica','Projetos de tecnologia','Docência','Biblioteca pessoal','Objetivos de vida','Rotina','Linha do tempo','Currículo acadêmico'];
+const areas=['Graduação','Mestrado','Dissertação','Redes 5G e NTN','Engenharia aeroespacial','Produção científica','Projetos de tecnologia','Docência','Biblioteca pessoal','Objetivos de vida','Rotina','Linha do tempo','Currículo acadêmico'];
 const statuses=['Ideia','Planejado','Em andamento','Concluído'];
 const emptyBrain=()=>({items:[]});
 const uuid=s=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
