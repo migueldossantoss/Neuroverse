@@ -1,0 +1,4 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+test('scripts do navegador e servidor têm sintaxe válida',()=>{const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];assert.ok(scripts.length);for(const s of scripts)new vm.Script(s[1]);new vm.Script(fs.readFileSync(path.join(__dirname,'server.js'),'utf8'));});
+test('registros adicionais usam formato compatível e criptografado',()=>{const {empty,validate,encrypt,decrypt}=require('./security');const s=empty();s.notes.push({id:'test',at:'2026-12-02T00:00:00Z',title:'Teste',body:'Registro fictício',category:'Neuroverse / sleep'});assert.ok(validate(s));const key=Buffer.alloc(32,1);assert.deepEqual(decrypt(encrypt(s,key,'test'),key,'test'),s);assert.throws(()=>decrypt(encrypt(s,key,'test'),key,'other'));});
