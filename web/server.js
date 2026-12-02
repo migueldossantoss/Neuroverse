@@ -27,13 +27,13 @@ async function body(req){if(!(req.headers['content-type']||'').startsWith('appli
 function publicAccount(a){return {id:a.id,name:a.name,email:a.email,consent:!!a.consent_at,revision:a.revision,personalProfile:profileOwner(a)};}
 async function handle(req,res){res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Permissions-Policy','camera=(), microphone=(self), geolocation=()');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");if(secure)res.setHeader('Strict-Transport-Security','max-age=31536000');
 const u=new URL(req.url,base),p=u.pathname,m=req.method;if(u.origin!==base)return json(res,400,{error:'URL inválida'});
-if(['/meu-perfil.html','/meu-perfil.js','/meu-perfil.css'].includes(p)){
+if(['/meu-perfil.html','/meu-perfil.js','/meu-perfil.css','/neuroverse-bridge.py'].includes(p)){
 res.setHeader('Cache-Control','no-store');
 if(m!=='GET')return json(res,405,{error:'Método inválido'});
 const a=await session(req);
 if(!profileOwner(a)||!a.consent_at)return json(res,a?403:401,{error:'Acesso restrito.'});
-res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
-res.setHeader('Content-Type',mime[path.extname(p)]);
+res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' http://127.0.0.1:8765; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
+if(p==='/neuroverse-bridge.py'){res.setHeader('Content-Type','text/plain; charset=utf-8');res.setHeader('Content-Disposition','attachment; filename="neuroverse-bridge.py"');}else res.setHeader('Content-Type',mime[path.extname(p)]);
 return res.end(fs.readFileSync(path.join(__dirname,p.slice(1))));
 }
 if(p==='/healthz'&&m==='GET'){await db.query('SELECT 1');return json(res,200,{ok:true});}

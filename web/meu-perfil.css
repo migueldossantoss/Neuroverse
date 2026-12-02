@@ -14,3 +14,5 @@
 #mlLab{margin:20px 0}#mlResult{white-space:pre-wrap}#mlFile{display:block;max-width:100%;margin:0 0 12px}
 
 #scienceAI{margin:20px 0}#scienceTask{display:block;width:100%;max-width:420px;background:var(--bg);color:var(--fg);font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;min-height:44px;margin-bottom:12px}#scienceAnswer{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto}#scienceAnswerFile{max-width:100%}
+
+#localChat{margin:20px 0}#chatToken,#chatModel{display:block;width:100%;max-width:450px;padding:10px;border:1px solid #777f98;border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;margin-bottom:12px;min-height:44px}#chatHardware{white-space:pre-wrap}#chatHistory{max-height:560px;overflow:auto;display:grid;gap:12px;padding:10px;background:var(--bg);border-radius:12px}#chatHistory article{padding:12px;border-radius:10px;border:1px solid var(--line);min-width:0}#chatHistory .chat-user{margin-left:12%;background:var(--panel)}#chatHistory .chat-assistant{margin-right:8%}#chatHistory p{white-space:pre-wrap;color:var(--fg);overflow-wrap:anywhere}#chatInput{min-height:100px}

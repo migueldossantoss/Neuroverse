@@ -18,6 +18,7 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts
       - run: npm test
+      - run: python3 -m unittest test_neuroverse_bridge.py
 
   browser:
     runs-on: ubuntu-24.04
