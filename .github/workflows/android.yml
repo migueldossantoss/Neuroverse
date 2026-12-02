@@ -1,11 +1,20 @@
-name: Compilar APK de teste
+name: Compilar e publicar APK de teste
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/android.yml'
 permissions:
   contents: read
+concurrency:
+  group: neuroverse-android-4-0-test
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -18,8 +27,26 @@ jobs:
       - name: SDK Android
         run: sdkmanager 'platforms;android-35' 'build-tools;34.0.0'
       - name: Compilar
-        run: gradle -p android :app:assembleDebug
+        run: gradle -p android :app:assembleDebug -PneuroverseCloudUrl=https://neuroverse-d2lw.onrender.com
+      - name: Verificar assinatura e preparar APK
+        run: |
+          set -eu
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Neuroverse-4.0.0-teste.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose dist/Neuroverse-4.0.0-teste.apk
+          (cd dist && sha256sum Neuroverse-4.0.0-teste.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
           name: Neuroverse-APK-teste
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: dist/
+      - name: Publicar versão de teste
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tag=android-4.0.0-teste
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Versão já publicada; não sobrescrever APK nem assinatura."
+            exit 0
+          fi
+          gh release create "$tag" dist/Neuroverse-4.0.0-teste.apk dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Neuroverse 4.0.0 — Android (teste)" --prerelease --notes "APK de teste com assinatura de depuração. Android 8.0 ou superior. O login Google abre a versão HTTPS no navegador. A instalação sobre um APK com assinatura diferente pode falhar; exporte os registros locais antes de qualquer desinstalação. Não é uma versão de produção."
