@@ -291,7 +291,67 @@ document.addEventListener('submit',e=>{const f=e.target;if(!['tcDfa','tcGrammar'
 views.privatejournal=()=>head('Espaço pessoal','Diário privado','Escreva no seu ritmo. O diário tem uma senha independente e criptografia no navegador.')+'<div class="card"><p>Para criar ou abrir o diário, entre com Google e autorize o armazenamento da conta. O acesso exige a senha exclusiva ou um autenticador compatível configurado por você.</p><a class="nv-button primary" href="/diario.html">Abrir diário protegido</a><p class="notice">As anotações comuns não têm essa camada de proteção. Registros antigos não são transferidos automaticamente.</p></div>';
 const privateHome=views.home;views.home=()=>privateHome()+'<div class="card section-gap"><h2>Meu diário privado</h2><p>Um espaço para desabafar sem compartilhar com outras pessoas.</p><button class="primary" data-page="privatejournal">Abrir diário</button></div>';
 /* Direct browser routes for study pages; no dependency on the service-worker cache. */
-const nvRouteKeys=new Set(['theory','tclab','privatejournal']);
+
+/* Centro acadêmico exclusivo da versão web. Registros utilizam a sincronização existente, sem alterar o esquema. */
+const acWeb=!window.NeuroverseNative&&/^https?:$/.test(location.protocol);
+const acSections={
+  acsubjects:{title:'Disciplinas',intro:'Organize disciplinas, prazos, notas e próximos passos.',label:'Nome da disciplina',field:'Plano, avaliações e próximos passos',placeholder:'Ex.: créditos, prazo de entrega, nota obtida, próxima atividade.'},
+  acsources:{title:'Biblioteca científica',intro:'Organize referências de livros, artigos e materiais disponíveis legalmente. PDFs não são enviados ao servidor.',label:'Título do material',field:'Referência bibliográfica e observações',placeholder:'Autores, ano, publicação, DOI, páginas e resumo.'},
+  acprojects:{title:'Central de pesquisa',intro:'Planeje experimentos, hipóteses, métodos e resultados com rastreabilidade.',label:'Título do projeto',field:'Protocolo e registro científico',placeholder:'Pergunta; hipótese; metodologia; dados autorizados; resultados; limitações; próxima etapa.'}
+};
+const acRoutes=['academic','acsubjects','acsources','acprojects','acreview'];
+const acCategory=k=>'Neuroverse / academic / '+k;
+const acNotes=k=>state.notes.filter(n=>n.category===acCategory(k));
+const acDue=n=>!Number.isFinite(Date.parse(n.due))||Date.parse(n.due)<=Date.now();
+const acUrl=s=>{if(!s)return '';try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}};
+let acEdit=null,acReveal=null;
+function acBack(){return '<div class="actions"><button data-page="academic">Centro acadêmico</button></div>';}
+function acField(name,label,val='',type='text',required=true){return '<div class="field"><label for="'+name+'">'+esc(label)+'</label><input id="'+name+'" name="'+name+'" type="'+type+'" value="'+esc(val)+'" maxlength="160" '+(required?'required':'')+'></div>';}
+function acText(name,label,val='',hint=''){return '<div class="field"><label for="'+name+'">'+esc(label)+'</label><textarea id="'+name+'" name="'+name+'" maxlength="4000" placeholder="'+esc(hint)+'" required>'+esc(val)+'</textarea></div>';}
+function acRecordList(k){return acNotes(k).map(n=>'<div class="item"><div><b>'+esc(n.title)+'</b><p style="white-space:pre-wrap">'+esc(n.body)+'</p>'+(n.deadline?'<small>Prazo: '+esc(n.deadline)+'</small>':'')+(acUrl(n.url)?'<div class="actions"><a class="nv-button" target="_blank" rel="noopener noreferrer" href="'+esc(acUrl(n.url))+'">Abrir fonte original</a></div>':'')+'</div><div class="actions"><button type="button" data-ac-edit="'+esc(n.id)+'">Editar</button>'+delButton('notes',n.id)+'</div></div>').join('')||empty('Nenhum registro ainda.');}
+if(acWeb){
+  pages.splice(pages.length-1,0,['academic','▤','Centro acadêmico'],['acsubjects','▤','Disciplinas'],['acsources','▱','Biblioteca científica'],['acprojects','◇','Central de pesquisa'],['acreview','↻','Revisão espaçada']);
+  const acGroup=nxDirectory.find(([g])=>g==='Estudos e trabalho');if(acGroup)acGroup[1].unshift(...acRoutes);
+  const acNav=drawNav;drawNav=function(){acNav();for(const b of $('nav').querySelectorAll('[data-page="academic"]'))b.hidden=false;};
+  views.academic=()=>head('Estudos e pesquisa','Centro acadêmico','Um espaço para organizar seus estudos e sua pesquisa, sem metas obrigatórias.')+
+    '<div class="grid three">'+[
+      ['acsubjects','Disciplinas',acNotes('acsubjects').length+' registradas'],
+      ['theory','Teoria da Computação',tcCompleted().size+' de '+tcLessons.length+' lições concluídas'],
+      ['tclab','Laboratório de computação','Simuladores de AFD, GLC e máquina de Turing'],
+      ['acsources','Biblioteca científica',acNotes('acsources').length+' referências'],
+      ['acreview','Revisão espaçada',acNotes('acreview').filter(acDue).length+' cartões disponíveis para revisar'],
+      ['acprojects','Central de pesquisa',acNotes('acprojects').length+' projetos'],
+      ['calendar','Calendário','Agenda e compromissos'],
+      ['focus','Central de hiperfoco','Organize interesses e transições'],
+      ['actions','Assistente de etapas','Divida tarefas em ações menores'],
+      ['privatejournal','Diário privado','Acesso protegido em página separada']
+    ].map(([key,title,desc])=>'<div class="card"><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p><button type="button" data-page="'+esc(key)+'">Abrir</button></div>').join('')+'<div class="card"><h2>Videoteca acadêmica</h2><p>Cursos e materiais de Teoria da Computação.</p><a class="nv-button primary" href="/videoteca.html">Abrir videoteca</a></div></div><p class="notice">Os registros acadêmicos usam o armazenamento comum do Neuroverse. Não são parte do diário protegido por senha. Não insira dados confidenciais de terceiros.</p>';
+  for(const [k,s] of Object.entries(acSections))views[k]=()=>{const n=acNotes(k).find(x=>x.id===acEdit);return head('Centro acadêmico',s.title,s.intro)+acBack()+'<div class="grid"><form id="acRecordForm" class="card"><h2>'+(n?'Editar registro':'Novo registro')+'</h2>'+acField('acTitle',s.label,n?.title||'')+acText('acBody',s.field,n?.body||'',s.placeholder)+(k==='acsources'?acField('acLink','Link HTTPS da fonte (opcional)',n?.url||'','url',false):acField('acDeadline','Prazo (opcional)',n?.deadline||'','date',false))+'<div class="actions"><button class="primary">Salvar registro</button>'+(n?'<button type="button" data-ac-cancel>Cancelar edição</button>':'')+'</div></form><div class="card"><h2>Meus registros</h2>'+acRecordList(k)+'</div></div>';};
+  views.acreview=()=>{const cards=acNotes('acreview'),due=cards.filter(acDue),card=due[0];return head('Centro acadêmico','Revisão espaçada','Crie cartões e revise quando quiser. O intervalo é ajustado conforme a sua avaliação.')+acBack()+'<div class="grid"><form id="acFlashForm" class="card"><h2>Novo flashcard</h2>'+acField('acQuestion','Pergunta')+acText('acAnswer','Resposta','','Definição, explicação ou solução.')+'<button class="primary">Criar flashcard</button></form><div class="card"><h2>Revisão de hoje</h2><p>'+due.length+' disponíveis de '+cards.length+' cartões.</p>'+(card?'<h3>'+esc(card.title)+'</h3>'+(acReveal===card.id?'<p id="acRevealed" style="white-space:pre-wrap">'+esc(card.body)+'</p><div class="actions"><button data-ac-grade="again" data-ac-card="'+esc(card.id)+'">Rever em 10 min</button><button data-ac-grade="good" data-ac-card="'+esc(card.id)+'">Lembrei</button></div>':'<button data-ac-reveal="'+esc(card.id)+'">Mostrar resposta</button>'):empty('Não há cartões pendentes.'))+'</div></div><div class="card section-gap"><h2>Meus flashcards</h2>'+cards.map(n=>'<div class="item"><div><b>'+esc(n.title)+'</b><small>'+(acDue(n)?'Disponível para revisão':'Próxima revisão: '+esc(date(n.due)))+'</small></div>'+delButton('notes',n.id)+'</div>').join('')+'</div>';};
+  const acHome=views.home;views.home=()=>acHome()+'<div class="card section-gap"><h2>Centro acadêmico</h2><p>Disciplinas, referências, pesquisa, videoaulas, laboratórios e flashcards.</p><button class="primary" data-page="academic">Abrir centro acadêmico</button></div>';
+  document.addEventListener('submit',e=>{const f=e.target;if(!['acRecordForm','acFlashForm'].includes(f.id))return;e.preventDefault();const v=formValues(f);
+    if(f.id==='acFlashForm'&&current==='acreview'){if(!v.acQuestion.trim()||!v.acAnswer.trim())return;acReveal=null;add('notes',{title:v.acQuestion.trim(),body:v.acAnswer.trim(),category:acCategory('acreview'),due:now(),interval:0});return;}
+    if(!Object.hasOwn(acSections,current)||f.id!=='acRecordForm')return;
+    const url=acUrl(v.acLink?.trim());if(v.acLink?.trim()&&!url){notify('Informe um link HTTPS válido.');return;}
+    if(!v.acTitle.trim()||!v.acBody.trim())return;
+    const payload={title:v.acTitle.trim(),body:v.acBody.trim(),category:acCategory(current),url,deadline:v.acDeadline||''};
+    const note=acNotes(current).find(n=>n.id===acEdit);acEdit=null;
+    if(note){Object.assign(note,payload);save();render();notify('Registro atualizado. Confira o estado de salvamento.');}else add('notes',payload);
+  });
+  document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(Object.hasOwn(acSections,current)&&b.dataset.acEdit&&acNotes(current).some(n=>n.id===b.dataset.acEdit)){acEdit=b.dataset.acEdit;render();$('acTitle')?.focus();return;}
+    if(b.hasAttribute('data-ac-cancel')){acEdit=null;render();return;}
+    if(current!=='acreview')return;
+    const card=acNotes('acreview').filter(acDue)[0];if(!card)return;
+    if(b.dataset.acReveal===card.id){acReveal=card.id;render();return;}
+    if(b.dataset.acCard===card.id&&acReveal===card.id&&['again','good'].includes(b.dataset.acGrade)){
+      const next=b.dataset.acGrade==='again'?0:Math.min(90,Math.max(1,(Number(card.interval)||0)*2));
+      card.interval=next;card.due=new Date(Date.now()+(next?next*86400000:600000)).toISOString();acReveal=null;save();render();notify('Próxima revisão agendada.');
+    }
+  });
+}
+
+const nvRouteKeys=new Set(['theory','tclab','privatejournal',...(acWeb?acRoutes:[])]);
 const nvRoute=()=>{const hash=location.hash.slice(1),m=/^study-(\d{1,3})$/.exec(hash);if(m&&tcLessons[Number(m[1])])return {key:'tcstudy',lesson:Number(m[1])};return {key:nvRouteKeys.has(hash)?hash:'home',lesson:null};};
 const nvNavigate=go;
 function nvApplyRoute(focus=true){const r=nvRoute();if(r.lesson!==null){tcIndex=r.lesson;tcAnswered=null;}nvNavigate(r.key,focus);if(r.key==='tcstudy')tcFocusLesson();}
