@@ -8,3 +8,8 @@ CREATE TABLE IF NOT EXISTS sessions (
  expires_at timestamptz NOT NULL
 );
 CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at);
+
+CREATE TABLE IF NOT EXISTS private_diaries (
+ account_id uuid PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+ envelope jsonb NOT NULL, revision integer NOT NULL DEFAULT 1 CHECK (revision > 0)
+);
