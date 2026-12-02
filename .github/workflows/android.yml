@@ -25,8 +25,10 @@ jobs:
         with:
           gradle-version: '8.9'
       - uses: android-actions/setup-android@v3
-      - name: SDK Android
-        run: sdkmanager 'platforms;android-35' 'build-tools;34.0.0'
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;34.0.0'
+      - name: Verificar SDK
+        run: sdkmanager --list_installed
       - name: Compilar
         run: gradle -p android :app:assembleDebug -PneuroverseCloudUrl=https://neuroverse-d2lw.onrender.com
       - name: Verificar assinatura e preparar APK
