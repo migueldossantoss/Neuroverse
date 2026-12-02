@@ -12,3 +12,5 @@
 #latexLab{margin:20px 0}#latexSource{font-family:ui-monospace,monospace;min-height:260px;white-space:pre}
 
 #mlLab{margin:20px 0}#mlResult{white-space:pre-wrap}#mlFile{display:block;max-width:100%;margin:0 0 12px}
+
+#scienceAI{margin:20px 0}#scienceTask{display:block;width:100%;max-width:420px;background:var(--bg);color:var(--fg);font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;min-height:44px;margin-bottom:12px}#scienceAnswer{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto}#scienceAnswerFile{max-width:100%}
