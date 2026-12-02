@@ -4,3 +4,13 @@
 #research{margin:20px 0}#researchList article{border-bottom:1px solid var(--line);padding:12px 0}#researchCards h3{margin-top:0}
 
 #engineering,#knowledgeGraph{margin:20px 0}#engineeringCards h3{margin-top:0}.eng-form input,#graphFocus{display:block;width:100%;max-width:420px;background:var(--bg);color:var(--fg);font:inherit;padding:10px;border:1px solid #777f98;border-radius:8px;margin:0 0 12px;min-height:44px}#linkResult{white-space:pre-wrap}.graph-scroll{overflow-x:auto}#graphSvg{width:100%;min-width:600px;display:block;background:var(--bg);border-radius:10px}#graphSvg circle{cursor:pointer}#graphNodes{max-height:220px;overflow:auto}
+
+#rfLab{margin:20px 0}#rfStatus{white-space:pre-wrap}#rfPlot{width:100%;display:block;background:var(--bg);border-radius:10px}#rfFile{display:block;max-width:100%;margin:0 0 12px}
+
+#logicLab{margin:20px 0}#logicGate{display:block;background:var(--bg);color:var(--fg);font:inherit;min-height:44px;margin:0 0 12px}#logicResult table{border-collapse:collapse;width:100%;margin:12px 0}#logicResult td,#logicResult th{border:1px solid var(--line);padding:8px;text-align:center}
+
+#latexLab{margin:20px 0}#latexSource{font-family:ui-monospace,monospace;min-height:260px;white-space:pre}
+
+#mlLab{margin:20px 0}#mlResult{white-space:pre-wrap}#mlFile{display:block;max-width:100%;margin:0 0 12px}
+
+#scienceAI{margin:20px 0}#scienceTask{display:block;width:100%;max-width:420px;background:var(--bg);color:var(--fg);font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;min-height:44px;margin-bottom:12px}#scienceAnswer{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto}#scienceAnswerFile{max-width:100%}
