@@ -10,3 +10,5 @@
 #logicLab{margin:20px 0}#logicGate{display:block;background:var(--bg);color:var(--fg);font:inherit;min-height:44px;margin:0 0 12px}#logicResult table{border-collapse:collapse;width:100%;margin:12px 0}#logicResult td,#logicResult th{border:1px solid var(--line);padding:8px;text-align:center}
 
 #latexLab{margin:20px 0}#latexSource{font-family:ui-monospace,monospace;min-height:260px;white-space:pre}
+
+#mlLab{margin:20px 0}#mlResult{white-space:pre-wrap}#mlFile{display:block;max-width:100%;margin:0 0 12px}
