@@ -1,0 +1,19 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const fields=[['formation','Formação e trajetória'],['masters','Mestrado'],['research','Linha de pesquisa e dissertação'],['career','Docência e carreira'],['projects','Projetos de tecnologia'],['life','Vida pessoal e interesses'],['goals','Objetivos de longo prazo'],['routine','Rotina, estudos e prioridades'],['milestones','Marcos, conquistas e próximas etapas']];
+let accountId=null,revision=0,dirty=false,busy=false,generation=0;
+for(const [key,label] of fields){const s=document.createElement('section'),l=document.createElement('label'),t=document.createElement('textarea');l.htmlFor='p-'+key;l.textContent=label;t.id='p-'+key;t.name=key;t.maxLength=8000;t.autocomplete='off';t.spellcheck=false;s.append(l,t);$('fields').append(s);}
+function status(s){$('status').textContent=s;}
+function wipe(){generation++;accountId=null;revision=0;dirty=false;$('profile').hidden=true;for(const [k] of fields)$('p-'+k).value='';}
+async function api(path,method='GET',data){const headers={'X-Neuroverse':'1'};if(accountId)headers['X-Account-Id']=accountId;if(data!==undefined)headers['Content-Type']='application/json';const res=await fetch('/api/'+path,{method,headers,credentials:'same-origin',cache:'no-store',...(data!==undefined?{body:JSON.stringify(data)}:{})});if(!res.ok)throw Object.assign(Error('Não foi possível acessar ou salvar o perfil.'),{status:res.status});return res.json();}
+async function load(){const epoch=++generation;$('profile').hidden=true;status('Verificando acesso…');try{const {account}=await api('me');if(epoch!==generation)return;if(!account?.personalProfile||!account.consent)throw Error('Acesso restrito à conta proprietária.');accountId=account.id;const r=await api('personal-profile');if(epoch!==generation)return;for(const [k] of fields)$('p-'+k).value=r.profile[k];revision=r.revision;dirty=false;$('profile').hidden=false;status('Perfil privado carregado.');}catch{if(epoch===generation){wipe();status('Acesso restrito ou conexão indisponível. Volte ao site e entre novamente.');}}}
+$('profile').addEventListener('input',()=>{dirty=true;status('Alterações ainda não salvas.');});
+$('profile').addEventListener('submit',async e=>{e.preventDefault();if(busy||!accountId)return;busy=true;$('save').disabled=true;const epoch=generation,profile=Object.fromEntries(fields.map(([k])=>[k,$('p-'+k).value]));$('fields').inert=true;status('Salvando…');try{const r=await api('personal-profile','PUT',{profile,revision});if(epoch!==generation)return;revision=r.revision;dirty=false;status('Perfil salvo com sucesso.');}catch(e){if(epoch===generation){if([401,403].includes(e.status)){wipe();status('Sessão encerrada. Entre novamente.');}else status(e.status===409?'Alterações de outro dispositivo: copie suas edições antes de recarregar.':'Falha ao salvar. Suas edições permanecem na tela.');}}finally{busy=false;$('save').disabled=false;$('fields').inert=false;}});
+$('reload').onclick=()=>{if(!busy&&(!dirty||confirm('Descartar edições não salvas?')))load();};
+$('clear').onclick=()=>{if(!busy&&confirm('Limpar os campos? A limpeza só será permanente após salvar.')){for(const [k] of fields)$('p-'+k).value='';dirty=true;status('Campos limpos, ainda não salvos.');}};
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+window.addEventListener('pagehide',wipe);
+window.addEventListener('pageshow',e=>{if(e.persisted)load();});
+async function recheck(){if(!accountId||document.hidden)return;try{const {account}=await api('me');if(!account?.personalProfile||account.id!==accountId||!account.consent){wipe();status('Sessão encerrada. Entre novamente.');}}catch{wipe();status('Acesso não confirmado. Recarregue após conectar.');}}
+window.addEventListener('focus',recheck);setInterval(recheck,30000);
+load();
