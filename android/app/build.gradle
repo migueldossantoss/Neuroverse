@@ -1,11 +1,11 @@
 plugins { id 'com.android.application' }
-def cloudUrl = providers.gradleProperty('neuroverseCloudUrl').orElse('').get()
+def cloudUrl = providers.gradleProperty('neuroverseCloudUrl').orElse('https://neuroverse-d2lw.onrender.com').get()
 if (cloudUrl && !(cloudUrl ==~ /https:\/\/[A-Za-z0-9.-]+(:[0-9]+)?/)) throw new GradleException('Use uma origem HTTPS válida, sem caminho.')
 android {
  buildFeatures { buildConfig true }
  namespace 'br.com.neuroverse.app'
  compileSdk 35
- defaultConfig { applicationId 'br.com.neuroverse.app'; minSdk 26; targetSdk 35; versionCode 400; versionName '4.0.0'; buildConfigField 'String', 'CLOUD_URL', '"' + cloudUrl + '"' }
+ defaultConfig { applicationId 'br.com.neuroverse.app'; minSdk 26; targetSdk 35; versionCode 401; versionName 'online'; buildConfigField 'String', 'CLOUD_URL', '"' + cloudUrl + '"' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
-dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
+dependencies { implementation 'androidx.webkit:webkit:1.12.1'; implementation 'androidx.browser:browser:1.8.0' }
