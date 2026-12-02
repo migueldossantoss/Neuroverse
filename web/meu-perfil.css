@@ -4,3 +4,5 @@
 #research{margin:20px 0}#researchList article{border-bottom:1px solid var(--line);padding:12px 0}#researchCards h3{margin-top:0}
 
 #engineering,#knowledgeGraph{margin:20px 0}#engineeringCards h3{margin-top:0}.eng-form input,#graphFocus{display:block;width:100%;max-width:420px;background:var(--bg);color:var(--fg);font:inherit;padding:10px;border:1px solid #777f98;border-radius:8px;margin:0 0 12px;min-height:44px}#linkResult{white-space:pre-wrap}.graph-scroll{overflow-x:auto}#graphSvg{width:100%;min-width:600px;display:block;background:var(--bg);border-radius:10px}#graphSvg circle{cursor:pointer}#graphNodes{max-height:220px;overflow:auto}
+
+#rfLab{margin:20px 0}#rfStatus{white-space:pre-wrap}#rfPlot{width:100%;display:block;background:var(--bg);border-radius:10px}#rfFile{display:block;max-width:100%;margin:0 0 12px}
