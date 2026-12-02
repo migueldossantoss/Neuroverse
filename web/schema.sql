@@ -25,3 +25,9 @@ CREATE TABLE IF NOT EXISTS personal_brains (
  payload text NOT NULL,
  revision integer NOT NULL DEFAULT 1 CHECK (revision > 0)
 );
+
+CREATE TABLE IF NOT EXISTS ai_memories (
+ account_id uuid PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+ payload text NOT NULL,
+ revision integer NOT NULL DEFAULT 1 CHECK (revision > 0)
+);
