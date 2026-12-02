@@ -22,3 +22,5 @@ body.ai-mode{overflow:hidden}body.ai-mode main{max-width:none;padding:0;margin:0
 @media(max-width:760px){body.ai-mode .ai-workspace{grid-template-columns:1fr}.ai-sidebar{display:none;position:absolute;z-index:110;inset:0 auto 0 0;width:min(86vw,290px);box-shadow:0 0 0 100vmax #0008}.ai-sidebar.ai-visible{display:flex}#aiMenu{display:inline-flex}.ai-top{padding:8px 12px}.ai-top button{font-size:12px;padding:8px}.ai-modelbar{padding:8px 12px}.ai-mode #chatHistory{padding:12px}.ai-mode #chatForm{padding:8px 12px}.ai-mode #chatHistory .chat-user{margin-left:7%}}
 
 #aiHistoryClose{display:none}@media(max-width:760px){#aiHistoryClose{display:inline-flex}}
+
+.ai-attachments{margin:6px 0}.ai-attach-label{font-size:13px;margin:0 0 3px}.ai-attachments input{font:inherit;font-size:12px;max-width:100%}.ai-attachments .notice,#chatContextStatus{font-size:11px;margin:3px 0}.ai-source{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);padding:5px 8px;border-radius:8px;margin:4px 0;font-size:12px}.ai-source span{overflow-wrap:anywhere}.ai-source button{min-height:30px;padding:3px 8px;font-size:12px}
