@@ -1,1 +1,1 @@
-{"name":"neuroverse","version":"10.0.0","private":true,"scripts":{"start":"node --env-file-if-exists=.env server.js","test":"node --test"},"engines":{"node":">=22"},"dependencies":{"pg":"^8.16.3"}}
+{"name":"neuroverse","version":"100.0.0","private":true,"scripts":{"start":"node --env-file-if-exists=.env server.js","test":"node --test"},"engines":{"node":">=22"},"dependencies":{"pg":"^8.16.3"}}
