@@ -19,3 +19,9 @@ CREATE TABLE IF NOT EXISTS personal_profiles (
  payload text NOT NULL,
  revision integer NOT NULL DEFAULT 1 CHECK (revision > 0)
 );
+
+CREATE TABLE IF NOT EXISTS personal_brains (
+ account_id uuid PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+ payload text NOT NULL,
+ revision integer NOT NULL DEFAULT 1 CHECK (revision > 0)
+);
