@@ -353,6 +353,59 @@ if(acWeb){
   });
 }
 
+
+'use strict';
+// Pure planner: no persistence, external calls or automatic changes to the agenda.
+function planRoutine(tasks, { budget = 120, block = 25, rest = 5 } = {}) {
+  for (const [value,min,max] of [[budget,1,1440],[block,1,120],[rest,0,60]]) {
+    if (!Number.isInteger(value) || value < min || value > max) throw new RangeError('Configuração inválida');
+  }
+  if (!Array.isArray(tasks) || tasks.length > 300) throw new TypeError('Tarefas inválidas');
+  const ids = new Set();
+  const queue = tasks.map(t => {
+    if (!t || typeof t.id !== 'string' || !t.id || t.id.length > 128 || ids.has(t.id) ||
+        !Number.isInteger(t.minutes) || t.minutes < 1 || t.minutes > 1440 ||
+        !Number.isInteger(t.priority) || t.priority < 1 || t.priority > 3) throw new TypeError('Tarefa inválida');
+    ids.add(t.id);
+    return {id:t.id, minutes:t.minutes, priority:t.priority};
+  }).sort((a,b)=>b.priority-a.priority);
+  const blocks = [];
+  let used = 0;
+  for (const task of queue) {
+    while (task.minutes > 0 && used < budget) {
+      const pause = blocks.length ? rest : 0;
+      if (budget-used <= pause) break;
+      const minutes = Math.min(block, task.minutes, budget-used-pause);
+      if (pause) blocks.push({type:'rest',minutes:pause});
+      blocks.push({type:'task',id:task.id,minutes});
+      used += pause+minutes;
+      task.minutes -= minutes;
+    }
+  }
+  return {blocks,used,remaining:queue.filter(t=>t.minutes>0).map(({id,minutes})=>({id,minutes}))};
+}
+
+
+const routineHome=views.home;
+views.home=()=>routineHome()+`<section class="card" id="routinePanel"><h2>Assistente de Rotina Inteligente</h2><p>Organize seu tempo em pequenas etapas, com pausas opcionais. O planejamento não altera sua agenda.</p><form id="routineForm"><label for="routineTasks">Tarefas (uma por linha: título | minutos | prioridade de 1 a 3)</label><textarea id="routineTasks" required maxlength="12000" rows="5" placeholder="Estudar | 40 | 3"></textarea><label for="routineBudget">Tempo disponível (minutos)</label><input id="routineBudget" type="number" min="1" max="1440" value="120" required><label for="routineBlock">Bloco de concentração</label><input id="routineBlock" type="number" min="1" max="120" value="25" required><label for="routineRest">Pausa (minutos)</label><input id="routineRest" type="number" min="0" max="60" value="5" required><button class="primary" type="submit">Gerar planejamento</button></form><div id="routineResult" role="status" aria-live="polite"></div></section>`;
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='routineForm')return;
+ e.preventDefault();
+ const out=document.getElementById('routineResult');
+ out.replaceChildren();
+ try{
+ const names=[];
+ const tasks=document.getElementById('routineTasks').value.split(/\r?\n/).filter(x=>x.trim()).map((line,i)=>{
+ const parts=line.split('|').map(x=>x.trim());
+ if(parts.length!==3||!parts[0]||parts[0].length>200)throw Error('Informe título, minutos e prioridade em cada linha.');
+ names.push(parts[0]);return {id:String(i),minutes:Number(parts[1]),priority:Number(parts[2])};
+ });
+ const result=planRoutine(tasks,{budget:Number(document.getElementById('routineBudget').value),block:Number(document.getElementById('routineBlock').value),rest:Number(document.getElementById('routineRest').value)});
+ const summary=document.createElement('p');summary.textContent='Tempo planejado: '+result.used+' min. Tarefas restantes: '+result.remaining.length;out.append(summary);
+ const list=document.createElement('ol');for(const b of result.blocks){const li=document.createElement('li');li.textContent=(b.type==='rest'?'Pausa':names[Number(b.id)])+' — '+b.minutes+' min';list.append(li);}out.append(list);
+ }catch(err){out.textContent=err.message;}
+});
+
 const ownerHome=views.home;views.home=()=>ownerHome()+ownerProfilePanel();
 const nvRouteKeys=new Set(['theory','tclab','privatejournal',...(acWeb?acRoutes:[])]);
 const nvRoute=()=>{const hash=location.hash.slice(1),m=/^study-(\d{1,3})$/.exec(hash);if(m&&tcLessons[Number(m[1])])return {key:'tcstudy',lesson:Number(m[1])};return {key:nvRouteKeys.has(hash)?hash:'home',lesson:null};};
