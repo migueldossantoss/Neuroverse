@@ -1,0 +1,22 @@
+/* Sensory controls: scoped to avoid altering existing Neuroverse components. */
+.nv-sensory-trigger{position:fixed;bottom:20px;left:20px;z-index:85;padding:10px 16px;border:2px solid var(--accent,#78ddc7);border-radius:999px;background:var(--panel,#142033);color:var(--text,#e6edf6);font:600 14px system-ui;box-shadow:0 4px 16px #0005}
+.nv-sensory-trigger:focus-visible,.nv-sensory-dialog :focus-visible{outline:3px solid var(--accent,#78ddc7);outline-offset:3px}
+.nv-sensory-dialog{width:min(95vw,520px);max-height:90dvh;overflow:auto;padding:0;border:1px solid var(--line,#29374a);border-radius:18px;background:var(--panel,#142033);color:var(--text,#e6edf6);box-shadow:0 18px 60px #0009}
+.nv-sensory-dialog::backdrop{background:#000a}
+.nv-sensory-panel{padding:24px;display:grid;gap:12px;font:inherit}
+.nv-sensory-panel p{margin:0 0 6px;color:var(--muted,#a6b7cc)}
+.nv-sensory-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nv-sensory-heading h2{margin:0;font-size:20px}
+.nv-sensory-panel label{font-weight:600}
+.nv-sensory-panel select,.nv-sensory-panel input[type=range]{width:100%;min-height:38px;accent-color:var(--accent,#78ddc7)}
+.nv-sensory-panel select{background:var(--bg,#0c1320);color:var(--text,#e6edf6);border:1px solid var(--line,#29374a);border-radius:8px;padding:8px}
+.nv-sensory-check{display:flex;align-items:center;gap:12px;min-height:44px}
+.nv-sensory-check input{width:20px;height:20px}
+html[data-nv-reduce-motion="true"] *,html[data-nv-reduce-motion="true"] *::before,html[data-nv-reduce-motion="true"] *::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}
+html[data-nv-reduce-transparency="true"] .card,html[data-nv-reduce-transparency="true"] .sidebar,html[data-nv-reduce-transparency="true"] .nv-sensory-dialog{backdrop-filter:none!important}
+html[data-nv-sensory-profile="high-contrast"]{--line:#a8b8c8;--muted:#d1dce8}
+html[data-nv-sensory-profile="high-contrast"] body.light{--line:#4c5c67;--muted:#344854}
+html{font-size:calc(16px * var(--nv-sensory-font-scale,1))}
+html body{line-height:var(--nv-sensory-line-height,1.6)}
+html[data-nv-density="compact"] .card{padding:14px}
+@media(max-width:550px){.nv-sensory-trigger{bottom:12px;left:12px}.nv-sensory-panel{padding:16px}}
