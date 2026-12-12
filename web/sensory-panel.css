@@ -17,6 +17,6 @@ html[data-nv-reduce-transparency="true"] .card,html[data-nv-reduce-transparency=
 html[data-nv-sensory-profile="high-contrast"]{--line:#a8b8c8;--muted:#d1dce8}
 html[data-nv-sensory-profile="high-contrast"] body.light{--line:#4c5c67;--muted:#344854}
 html{font-size:calc(16px * var(--nv-sensory-font-scale,1))}
-html body{line-height:var(--nv-sensory-line-height,1.6)}
+html body{font-size:calc(15px * var(--nv-sensory-font-scale,1));line-height:var(--nv-sensory-line-height,1.6)}
 html[data-nv-density="compact"] .card{padding:14px}
 @media(max-width:550px){.nv-sensory-trigger{bottom:12px;left:12px}.nv-sensory-panel{padding:16px}}
